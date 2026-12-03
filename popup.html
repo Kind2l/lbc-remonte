@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 370px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 16px;
+      margin: 0;
+      background-color: #f4f6f8;
+      color: #1a202c;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #ec5a13;
+      letter-spacing: -0.3px;
+    }
+
+    .badge {
+      background: #ffe8dc;
+      color: #ec5a13;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 12px;
+    }
+
+    .notice {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #4a5568;
+      line-height: 1.4;
+      margin-bottom: 14px;
+    }
+
+    .notice strong {
+      color: #1a202c;
+    }
+
+    /* Carte d'état actuel */
+    #stepBox {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #a0aec0;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: all 0.25s ease;
+    }
+
+    #stepBox.running {
+      border-left-color: #3182ce;
+      background: #ebf8ff;
+    }
+
+    #stepBox.action-required {
+      border-left-color: #ec5a13;
+      background: #fffaf0;
+      animation: pulseBorder 1.8s infinite;
+    }
+
+    #stepBox.done {
+      border-left-color: #38a169;
+      background: #f0fff4;
+    }
+
+    @keyframes pulseBorder {
+      0% {
+        box-shadow: 0 0 0 0 rgba(236, 90, 19, 0.35);
+      }
+
+      70% {
+        box-shadow: 0 0 0 6px rgba(236, 90, 19, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(236, 90, 19, 0);
+      }
+    }
+
+    .step-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #718096;
+      font-weight: 700;
+    }
+
+    #currentStepText {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1a202c;
+      margin-top: 3px;
+    }
+
+    #adProgressText {
+      font-size: 12px;
+      color: #4a5568;
+      margin-top: 4px;
+    }
+
+    /* Boutons */
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    #btnStartAuto {
+      flex: 2;
+      background: #ec5a13;
+      color: #ffffff;
+    }
+
+    #btnStartAuto:hover {
+      background: #d44d0c;
+    }
+
+    #btnStop {
+      flex: 1;
+      background: #edf2f7;
+      color: #4a5568;
+    }
+
+    #btnStop:hover {
+      background: #e2e8f0;
+      color: #1a202c;
+    }
+
+    /* Journal d'activité moderne */
+    .log-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #718096;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    #status {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      height: 125px;
+      overflow-y: auto;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-item {
+      font-size: 12px;
+      color: #2d3748;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.35;
+    }
+
+    .log-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .log-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ec5a13;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header">
+    <h1>LBC Remonte</h1>
+    <span class="badge">Automatique</span>
+  </div>
+
+  <div class="notice">
+    Pour démarrer, rendez-vous d'abord sur votre page <strong>Mes annonces</strong> sur Leboncoin, puis lancez le cycle.
+  </div>
+
+  <div id="stepBox">
+    <div class="step-label">Étape en cours</div>
+    <div id="currentStepText">En attente de démarrage</div>
+    <div id="adProgressText">Aucune annonce en traitement</div>
+  </div>
+
+  <div class="actions">
+    <button id="btnStartAuto">Lancer la remontée</button>
+    <button id="btnStop">Arrêter</button>
+  </div>
+
+  <div class="log-title">Journal d'activité</div>
+  <div id="status">
+    <div class="log-item"><span class="log-dot"></span><span>Prêt à démarrer depuis la page Mes annonces.</span></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>
